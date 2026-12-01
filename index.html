@@ -366,3 +366,48 @@ footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut
     <h2>Smell it. Look at it. Then decide.</h2>
     <p class="lede">Tap a sign you have noticed. This is a first check, not a lab test — if anything here says stop, stop drinking it until it is tested.</p>
     <div class="card" style="padding:22px">
+      <div class="chips" id="symChips">
+        <button class="chip" data-sym="smell">Sewage or chemical smell</button>
+        <button class="chip" data-sym="colour">Brown, yellow or cloudy water</button>
+        <button class="chip" data-sym="taste">Salty, bitter or metallic taste</button>
+        <button class="chip" data-sym="bits">Sand, rust flakes or particles</button>
+        <button class="chip" data-sym="skin">Itchy skin after bathing</button>
+        <button class="chip" data-sym="none">Looks and smells normal</button>
+      </div>
+      <div class="triage-out card" id="triageOut" style="background:#fbf6e9">
+        <span class="pill good" id="triagePill">Looks fine — for now</span>
+        <p style="margin-top:10px" id="triageTxt">No warning signs selected. Tap water that is clear, odourless and tasteless is usually fine to drink after your RO or filter — but keep the overhead tank clean and the filters fresh, because that is where most home contamination starts.</p>
+        <ol id="triageSteps"></ol>
+      </div>
+      <p class="small muted" style="margin-top:12px">Today's J.P. Nagar case: residents noticed the smell on Sunday evening; by Monday most flats in one block had reported it. BWSSB collected samples and cleaned the overhead tanks. A smell that appears suddenly, in many flats at once, is a building or supply problem — report it, do not just filter it.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="care">
+    <div class="eyebrow">05 · The filter and the tank</div>
+    <h2>Clean water starts here, not at the tap.</h2>
+    <p class="lede">Most home water trouble starts in two places: a filter changed too late, and a tank cleaned too rarely. Both are tracked here, on your device only.</p>
+    <div class="fgrid" id="filterGrid"></div>
+    <div class="card tdslog">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div><h3 style="font-size:19px">TDS log — how clean is the filtered water?</h3>
+        <p class="small muted">BIS says drinking water should be under 500 ppm; most homes aim under 150 ppm after RO. A rising TDS is the first sign the membrane is tired.</p></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="number" id="tdsIn" min="0" max="2000" placeholder="e.g. 118" style="width:110px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff">
+          <button class="btn bronze sm" id="tdsAdd">Log TDS</button>
+        </div>
+      </div>
+      <table><thead><tr><th>Date</th><th>TDS</th><th>Reading</th><th></th></tr></thead><tbody id="tdsBody"></tbody></table>
+    </div>
+    <div class="card clean">
+      <div class="eyebrow">Overhead tank &amp; sump — clean every 6 months</div>
+      <div id="cleanRows"></div>
+      <p class="small muted" style="margin-top:10px">A tank that has not been cleaned in a year grows a biofilm on its walls — the slime that makes water smell and taste off even when the supply is fine. Cleaning is a half-day job: drain, scrub, disinfect with bleaching powder, rinse, refill.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="diary">
+    <div class="eyebrow">06 · Seven-day diary</div>
+    <h2>Watch the week, not the day.</h2>
+    <p class="lede">Log the litres your home used each day — from the meter, or from the calculator above. Stay at or under your target and the streak grows.</p>
+    <div class="card diary">
