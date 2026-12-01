@@ -1,0 +1,9 @@
+JalKit — Your Home's Water, Sorted
+
+index.html — the app (self-contained, photos embedded as base64)
+index-publish.html — the published file (photos as repo-root .webp files)
+jalkit-hero.webp, jalkit-flatlay.webp — the two AI-generated photos
+qa-test.js, inject.py, make-publish.py, split-publish.py, pubchunks/ — QA and publish tooling
+favicon.svg, .nojekyll, LICENSE (MIT)
+
+QA: jsdom assertions pass, node --check clean, zero uncaught JS errors.
