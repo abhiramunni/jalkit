@@ -554,3 +554,54 @@ function privateCost(need){return Math.ceil(need/6000)*850;}
 
 /* ---------- render: usage + tank + bill ---------- */
 function renderUsage(){
+  var u=state.usage,r=calcUsage();
+  $('vPeople').textContent=u.people;$('inPeople').value=u.people;
+  $('vFlush').textContent=u.flushes;$('inFlush').value=u.flushes;
+  $('vLoads').textContent=u.loads;$('inLoads').value=u.loads;
+  $('vUtensils').textContent=u.utensils;$('inUtensils').value=u.utensils;
+  $('vClean').textContent=u.cleaning;$('inClean').value=u.cleaning;
+  $('vPlants').textContent=u.plants;$('inPlants').value=u.plants;
+  $('vCar').textContent=u.car;$('inCar').value=u.car;
+  qsa('#bathSeg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-bath')===u.bath);});
+  $('oDay').textContent=r.day+' L';$('oPp').textContent=r.pp+' L';
+  $('oMonth').textContent=kl1(r.kl)+' KL';$('oYear').textContent=Math.round(r.year)+' KL';
+  var band,txt;
+  if(r.pp<100){band='Thrifty home.';txt='At '+r.pp+' litres a person a day you sit well under the '+NORM+'-litre urban norm — about '+(NORM-r.pp)+' litres a person a day lighter than average. That is roughly '+Math.round((NORM-r.pp)*u.people*30).toLocaleString('en-IN')+' litres a month your home does not use.';}
+  else if(r.pp<=150){band='Typical home.';txt='At '+r.pp+' litres a person a day you are close to the '+NORM+'-litre urban norm. A bucket bath instead of a shower would save about 40 litres a person a day — roughly '+Math.round(40*u.people*30).toLocaleString('en-IN')+' litres a month.';}
+  else{band='Thirsty home.';txt='At '+r.pp+' litres a person a day you are '+(r.pp-NORM)+' litres a person above the '+NORM+'-litre urban norm. The biggest wins are usually the shower and the running tap while washing dishes.';}
+  $('verdictBox').innerHTML='<b>'+esc(band)+'</b> <span>'+esc(txt)+'</span>';
+  $('tankPp').textContent=r.pp;
+  $('tankFill').style.height=Math.max(4,Math.min(100,r.pp/200*100))+'%';
+  $('tankNote').textContent=r.pp<100?'The Indian urban norm is 135 litres per person a day. You are under it.':(r.pp<=150?'The Indian urban norm is 135 litres per person a day. You are about average.':'The Indian urban norm is 135 litres per person a day. You are above it.');
+  $('sDay').textContent=r.day+' L';$('sDaySub').textContent=u.people+' people · '+r.pp+' L each';
+  $('sMonth').textContent=kl1(r.kl)+' KL';
+  var b=billFor(r.kl);
+  $('sBill').textContent=inr(b.total);
+  $('sBillSub').textContent='water '+inr(b.water)+' + sanitary '+inr(b.san);
+  if(state.klOverride===null){$('inKl').value=r.kl;}
+  renderBill();
+}
+function renderBill(){
+  var kl=state.klOverride!==null?state.klOverride:calcUsage().kl;
+  kl=Math.round(kl*10)/10;
+  $('vKl').textContent=kl1(kl);$('inKl').value=kl;
+  var b=billFor(kl);
+  $('billWater').textContent=inr(b.water);
+  $('billSan').textContent=inr(b.san);
+  $('billTotal').textContent=inr(b.total);
+  var slab=kl<=8?'0–8 slab':(kl<=25?'8–25 slab':(kl<=50?'25–50 slab':'above 50 slab'));
+  $('billSlabNote').textContent=kl1(kl)+' KL in the '+slab;
+  qsa('#stairBox .step').forEach(function(s,i){
+    var used=[Math.min(kl,8),Math.min(Math.max(kl-8,0),17),Math.min(Math.max(kl-25,0),25),Math.max(kl-50,0)][i];
+    s.style.opacity=used>0?1:0.35;
+  });
+}
+
+/* ---------- render: tanker ---------- */
+function renderTanker(){
+  var need=state.tankerNeed;
+  $('vNeed').textContent=need.toLocaleString('en-IN');$('inNeed').value=need;
+  var best=tankerCombo(need),priv=privateCost(need);
+  var cards=TANKERS.map(function(t){
+    var per=(t.p/(t.l/1000)).toFixed(0);
+    var isBest=best.parts.some(function(p){return p.l===t.l;});
