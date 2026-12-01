@@ -486,3 +486,71 @@ function daysBetween(a,b){return Math.round((dparse(b)-dparse(a))/86400000);}
 function todayStr(){return dstr(new Date());}
 function fmtDate(s){var d=dparse(s);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}
 function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function kl1(n){return (Math.round(n*10)/10).toLocaleString('en-IN');}
+function safeScroll(el){try{if(el&&el.scrollIntoView){el.scrollIntoView({behavior:'smooth',block:'start'});}}catch(e){}}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+function copyText(txt,msg){function done(){toast(msg||'Copied to clipboard');}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback();});}
+    else{fallback();}
+  }catch(e){fallback();}
+  function fallback(){try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}catch(e2){toast('Copy did not work — select the text manually');}}
+}
+
+/* ---------- state ---------- */
+var BATH={bucket:20,shower:60,long:100};
+var NORM=135, TARGET=200;
+function defaults(){return {
+  seen:false, samples:true,
+  usage:{people:2,bath:'bucket',flushes:4,loads:4,utensils:20,cleaning:15,plants:10,car:1},
+  klOverride:null, tankerNeed:6000, symptoms:[],
+  filters:[
+    {name:'Sediment pre-filter',months:3,changed:'2026-09-15',note:'Catches sand and rust before the membrane.'},
+    {name:'Carbon filter',months:6,changed:'2026-07-01',note:'Takes out smell, chlorine and bad taste.'},
+    {name:'RO membrane',months:18,changed:'2025-06-01',note:'The heart of the purifier — removes dissolved salts.'},
+    {name:'UV lamp',months:12,changed:'2025-12-15',note:'Kills germs in the water after the membrane.'}
+  ],
+  tds:[{d:'2026-11-18',ppm:92},{d:'2026-11-25',ppm:118}],
+  tanks:[
+    {name:'Overhead tank',last:'2026-06-12',months:6,where:'On the terrace'},
+    {name:'Sump / underground tank',last:'2026-08-03',months:6,where:'At ground level'}
+  ],
+  diary:{'2026-11-25':190,'2026-11-26':205,'2026-11-27':180,'2026-11-28':210,'2026-11-29':195,'2026-11-30':200,'2026-12-01':194}
+};}
+var state=defaults();
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&s.usage){state=s;}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+/* ---------- maths ---------- */
+function calcUsage(u){
+  u=u||state.usage;
+  var perPerson=BATH[u.bath]+u.flushes*8+5;
+  var household=u.loads*50/7+u.utensils+u.cleaning+u.plants+u.car*40/7;
+  var day=perPerson*u.people+household;
+  return {day:Math.round(day),pp:Math.round(day/u.people),kl:day*30/1000,year:day*365/1000};
+}
+function billFor(kl){
+  var w=Math.min(kl,8)*8.5+Math.min(Math.max(kl-8,0),17)*14+Math.min(Math.max(kl-25,0),25)*34+Math.max(kl-50,0)*55;
+  if(w<68){w=68;}
+  var san=kl<=8?14:Math.round(w*0.25);
+  return {water:Math.round(w),san:san,total:Math.round(w)+san};
+}
+var TANKERS=[{l:4000,p:660},{l:5000,p:700},{l:6000,p:740},{l:12000,p:1290}];
+function tankerCombo(need){
+  var max=need+12000,dp={},choice={};
+  dp[0]={cost:0,parts:[]};
+  for(var x=0;x<=max;x+=1000){
+    if(!dp[x]){continue;}
+    TANKERS.forEach(function(t){
+      var nx=x+t.l,nc=dp[x].cost+t.p;
+      if(!dp[nx]||nc<dp[nx].cost){dp[nx]={cost:nc,parts:dp[x].parts.concat([t])};}
+    });
+  }
+  var best=null;
+  for(var y=need;y<=max;y+=1000){if(dp[y]&&(!best||dp[y].cost<best.cost)){best={litres:y,cost:dp[y].cost,parts:dp[y].parts};}}
+  return best;
+}
+function privateCost(need){return Math.ceil(need/6000)*850;}
+
+/* ---------- render: usage + tank + bill ---------- */
+function renderUsage(){
