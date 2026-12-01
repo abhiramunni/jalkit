@@ -651,3 +651,53 @@ function renderTriage(){
     pill.className='pill warn';pill.textContent='Worth checking soon';
     txt.textContent=SYM.skin.why;
   }
+  steps.innerHTML=['Stop drinking the tap water until it is tested — use bottled or boiled water.','Boil water for at least 1 minute if you must use it for drinking.','Call the BWSSB helpline 1916 and report the problem — mention your area and how many flats are affected.','Get the water tested (a basic bacteriological + TDS test from an NABL lab costs a few hundred rupees).','Ask the association to clean the overhead tank and sump — that is where most home contamination starts.'].map(function(s){return '<li>'+esc(s)+'</li>';}).join('');
+}
+
+/* ---------- render: filters / tds / tanks ---------- */
+function ringSVG(frac){
+  var c=2*Math.PI*30,off=c*(1-frac);
+  return '<svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="#e9dcc2" stroke-width="7"/><circle cx="37" cy="37" r="30" fill="none" stroke="#b07d3c" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>';
+}
+function renderFilters(){
+  var today=todayStr();
+  $('filterGrid').innerHTML=state.filters.map(function(f,i){
+    var due=f.changed?dstr(addMonths(f.changed,f.months)):'';
+    var left=f.changed?daysBetween(today,due):null;
+    var frac=left===null?0:Math.max(0,Math.min(1,left/(f.months*30)));
+    var pill,cls;
+    if(!f.changed){pill='Set a date';cls='warn';}
+    else if(left<0){pill='Overdue by '+(-left)+' days';cls='bad';}
+    else if(left===0){pill='Due today';cls='bad';}
+    else if(left<=14){pill='Due in '+left+' days';cls='warn';}
+    else{pill=left+' days left';cls='good';}
+    return '<div class="card fcard"><div class="ring">'+ringSVG(frac)+'<div class="d">'+(left===null?'—':(left<0?'!':left+'d'))+'</div></div>'+
+      '<h3>'+esc(f.name)+'</h3><p class="small muted">'+esc(f.note)+'<br>Change every '+f.months+' months'+(f.changed?' · last changed '+fmtDate(f.changed):'')+(due?' · due '+fmtDate(due):'')+'</p>'+
+      '<div style="text-align:center;margin-top:8px"><span class="pill '+cls+'">'+esc(pill)+'</span></div>'+
+      '<button class="btn ghost sm" data-filter="'+i+'">Mark replaced today</button></div>';
+  }).join('');
+  qsa('[data-filter]').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.filters[+b.getAttribute('data-filter')].changed=todayStr();
+      save();renderFilters();toast('Filter marked as replaced today');
+    });
+  });
+}
+function tdsWord(ppm){return ppm<=150?'Good':(ppm<=300?'Acceptable':(ppm<=500?'High — within BIS limit':'Too high — check the membrane'));}
+function renderTds(){
+  var rows=state.tds.slice().sort(function(a,b){return a.d<b.d?-1:1;}).map(function(t,i){
+    return '<tr><td>'+fmtDate(t.d)+'</td><td><b>'+t.ppm+' ppm</b></td><td>'+esc(tdsWord(t.ppm))+'</td><td style="text-align:right"><button class="btn ghost sm" data-tdsdel="'+i+'">Remove</button></td></tr>';
+  }).join('');
+  $('tdsBody').innerHTML=rows||'<tr><td colspan="4" class="muted">No readings yet — log your first TDS above.</td></tr>';
+  qsa('[data-tdsdel]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var sorted=state.tds.slice().sort(function(a,b){return a.d<b.d?-1:1;});
+      var gone=sorted[+b.getAttribute('data-tdsdel')];
+      state.tds=state.tds.filter(function(t){return t!==gone;});
+      save();renderTds();toast('Reading removed');
+    });
+  });
+}
+function renderTanks(){
+  var today=todayStr();
+  $('cleanRows').innerHTML=state.tanks.map(function(t,i){
