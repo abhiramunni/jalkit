@@ -177,3 +177,68 @@ details.guide summary::-webkit-details-marker{display:none}
 .settings .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:13px}
 /* coach */
+#coach{position:fixed;inset:0;z-index:150;background:rgba(36,23,8,.55);display:none;align-items:flex-end;justify-content:center}
+#coach.show{display:flex}
+#coach .box{background:var(--card);border-radius:20px 20px 0 0;max-width:520px;width:100%;padding:24px 24px 30px;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+#coach .dots{display:flex;gap:6px;margin:12px 0}
+#coach .dots i{width:26px;height:5px;border-radius:99px;background:#e2d5b8}
+#coach .dots i.on{background:var(--bronze)}
+#coach .row{display:flex;gap:10px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fdf8ec;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px;z-index:180;transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:820px){
+  .tankgrid,.billgrid{grid-template-columns:1fr}
+  .stats,.calc-out{grid-template-columns:repeat(2,1fr)}
+  .tankercards,.fgrid{grid-template-columns:repeat(2,1fr)}
+  .guidegrid{grid-template-columns:1fr}
+  .slider-row{grid-template-columns:1fr}
+  .slider-row .val{text-align:left}
+  header.site nav{display:none}
+  .week{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Welcome">
+  <div class="drop" aria-hidden="true"></div>
+  <h1><span>J</span><span>a</span><span>l</span><span>K</span><span>i</span><span>t</span></h1>
+  <p>Every drop in your home, accounted for.</p>
+  <div class="bar"><i id="introBar"></i></div>
+  <button class="skip" id="introSkip">Skip intro</button>
+</div>
+
+<header class="site">
+  <div class="wrap">
+    <div class="logo">Jal<em>Kit</em></div>
+    <span class="pill" id="hdrPill">Bengaluru · Cauvery + borewell</span>
+    <nav>
+      <a href="#use">Use</a><a href="#bill">Bill</a><a href="#tanker">Tankers</a><a href="#safe">Safe?</a><a href="#care">Care</a><a href="#diary">Diary</a><a href="#guides">Guides</a>
+    </nav>
+    <span class="chip-date" id="hdrDate"></span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="photo"><img src="jalkit-hero.webp" alt="Brass tap pouring water into a steel vessel in golden morning light" onerror="this.style.display='none'"></div>
+  <div class="copy">
+    <div class="eyebrow" style="color:#f2c96b">Water ledger · Bengaluru</div>
+    <h1>Every drop in your home,<br>accounted for.</h1>
+    <p>How much water your home really uses, what the BWSSB bill should be, what a tanker should cost — and whether the water from your tap is safe to drink.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="news">
+    <div class="card">
+      <div>
+        <div class="eyebrow">Water in the news · 1 Dec 2026</div>
+        <p style="margin-top:6px"><b>A J.P. Nagar apartment turned to tankers</b> after tap water developed a sewage-like smell — BWSSB says the contamination is local, not from the T.G. Halli source, and the overhead tanks are being cleaned. Borewells are drying up across north and east Bengaluru, and Sanchari Cauvery tanker bookings rose 6.6% this October. If your tap smells odd, <a href="#safe" style="color:var(--terra);font-weight:700">check it below</a> before you drink it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tankgrid">
+    <div class="card tank">
+      <div class="eyebrow">Your month, in one tank</div>
+      <div class="vessel" aria-label="Monthly water use gauge">
+        <div class="fill" id="tankFill" style="height:48.5%"></div>
