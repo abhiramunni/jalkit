@@ -701,3 +701,60 @@ function renderTds(){
 function renderTanks(){
   var today=todayStr();
   $('cleanRows').innerHTML=state.tanks.map(function(t,i){
+    var due=t.last?dstr(addMonths(t.last,t.months)):'';
+    var left=t.last?daysBetween(today,due):null;
+    var pill,cls;
+    if(!t.last){pill='Set a date';cls='warn';}
+    else if(left<0){pill='Overdue by '+(-left)+' days — clean it this week';cls='bad';}
+    else if(left<=14){pill='Due in '+left+' days ('+fmtDate(due)+')';cls='warn';}
+    else{pill='Next clean '+fmtDate(due)+' ('+left+' days)';cls='good';}
+    return '<div class="cleanrow"><div><b style="font-size:16px">'+esc(t.name)+'</b> <span class="muted small">· '+esc(t.where)+'</span><br><span class="small muted">Last cleaned '+(t.last?fmtDate(t.last):'not recorded')+'</span></div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill '+cls+'">'+esc(pill)+'</span><button class="btn bronze sm" data-tank="'+i+'">Mark cleaned today</button></div></div>';
+  }).join('');
+  qsa('[data-tank]').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.tanks[+b.getAttribute('data-tank')].last=todayStr();
+      save();renderTanks();toast('Tank marked as cleaned today');
+    });
+  });
+}
+
+/* ---------- render: diary ---------- */
+function last7(){var out=[],d=new Date();for(var i=6;i>=0;i--){var t=new Date(d);t.setDate(d.getDate()-i);out.push(dstr(t));}return out;}
+function diaryStats(){
+  var days=last7(),vals=days.map(function(d){return state.diary[d];}).filter(function(v){return typeof v==='number';});
+  var avg=vals.length?Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length):null;
+  var streak=0;for(var i=days.length-1;i>=0;i--){var v=state.diary[days[i]];if(typeof v==='number'&&v<=TARGET){streak++;}else{break;}}
+  return {avg:avg,streak:streak};
+}
+function renderDiary(){
+  var days=last7(),st=diaryStats();
+  $('diaryTarget').textContent='Target: '+TARGET+' L / day';
+  $('diaryStreak').textContent=st.streak+(st.streak===1?'-day streak under target':'-day streak under target');
+  $('diaryStreak').className='pill '+(st.streak>=3?'good':'warn');
+  $('weekGrid').innerHTML=days.map(function(d){
+    var v=state.diary[d];
+    var cls=(typeof v==='number')?(v<=TARGET?'under':'over'):'';
+    return '<div class="day '+cls+'"><div class="d">'+fmtDate(d)+'</div><div class="l">'+(typeof v==='number'?v+' L':'—')+'</div>'+
+      '<input type="number" min="0" max="2000" data-day="'+d+'" value="'+(typeof v==='number'?v:'')+'" placeholder="litres" aria-label="Litres on '+d+'"></div>';
+  }).join('');
+  qsa('#weekGrid input').forEach(function(inp){
+    inp.addEventListener('change',function(){
+      var d=inp.getAttribute('data-day'),val=parseInt(inp.value,10);
+      if(isNaN(val)){delete state.diary[d];}else{state.diary[d]=val;}
+      save();renderDiary();
+    });
+  });
+  $('diaryAvg').textContent=st.avg===null?'7-day average: no entries yet.':'7-day average: '+st.avg+' L a day'+(st.avg<=TARGET?' — under your '+TARGET+' L target.':' — above your '+TARGET+' L target.');
+  drawChart(days);
+}
+function drawChart(days){
+  var cv=$('diaryChart');if(!cv){return;}
+  var ctx=null;try{ctx=cv.getContext('2d');}catch(e){ctx=null;}
+  if(!ctx){return;}
+  var W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  var max=300,bw=W/7;
+  ctx.strokeStyle='#c05f2e';ctx.setLineDash([6,5]);ctx.lineWidth=2;
+  var ty=H-20-(TARGET/max)*(H-40);
+  ctx.beginPath();ctx.moveTo(0,ty);ctx.lineTo(W,ty);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#8a7460';ctx.font='12px Inter,sans-serif';ctx.fillText('Target '+TARGET+' L',8,ty-6);
