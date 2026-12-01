@@ -832,3 +832,66 @@ function init(){
     copyText('BWSSB bill estimate — '+kl1(kl)+' KL/month\nWater '+inr(b.water)+' + sanitary '+inr(b.san)+' = '+inr(b.total)+'/month (estimate; meter rent and cess extra)','Bill summary copied');
   });
   $('copySummary').addEventListener('click',function(){copyText(summaryText(),'Water summary copied');});
+  $('removeSamples').addEventListener('click',function(){
+    state.samples=false;state.diary={};state.tds=[];
+    state.filters.forEach(function(f){f.changed='';});
+    state.tanks.forEach(function(t){t.last='';});
+    save();renderAll();toast('Sample entries removed');
+  });
+  var armed=false;
+  $('eraseAll').addEventListener('click',function(){
+    if(!armed){armed=true;$('eraseAll').textContent='Tap again to erase everything';setTimeout(function(){armed=false;$('eraseAll').textContent='Erase everything';},4000);return;}
+    try{localStorage.removeItem(KEY);}catch(e){}
+    try{location.reload();}catch(e){}
+  });
+  renderAll();
+  intro();
+}
+
+/* ---------- intro + coach ---------- */
+function intro(){
+  var el=$('intro'),bar=$('introBar');
+  var quick=state.seen===true;
+  var dur=quick?900:3400,t0=Date.now();
+  function tick(){
+    var p=Math.min(1,(Date.now()-t0)/dur);
+    bar.style.width=Math.round(p*100)+'%';
+    if(p<1){setTimeout(tick,80);}else{hide();}
+  }
+  function hide(){
+    el.classList.add('hide');
+    if(!state.seen){state.seen=true;save();setTimeout(showCoach,500);}
+  }
+  $('introSkip').addEventListener('click',hide);
+  el.addEventListener('click',function(e){if(e.target===el){hide();}});
+  tick();
+}
+var COACH=[
+  {t:'Count your water first',b:'Set the sliders to match your home and JalKit works out litres a day, litres a person, and what the BWSSB bill should be.'},
+  {t:'Know the tanker price before you call',b:'Sanchari Cauvery charges ₹740 for 6,000 litres. If a private tanker quotes much more, you now know what to say.'},
+  {t:'Two dates protect your drinking water',b:'Change the RO filters on time and clean the overhead tank every 6 months. JalKit reminds you of both.'}
+];
+var coachIdx=0;
+function showCoach(){
+  var c=$('coach');if(!c){return;}
+  coachIdx=0;paintCoach();c.classList.add('show');
+}
+function paintCoach(){
+  $('coachStep').textContent=(coachIdx+1)+' of 3';
+  $('coachTitle').textContent=COACH[coachIdx].t;
+  $('coachBody').textContent=COACH[coachIdx].b;
+  $('coachNext').textContent=coachIdx===2?'Done':'Next';
+  qsa('#coach .dots i').forEach(function(d,i){d.classList.toggle('on',i===coachIdx);});
+}
+$('coachNext').addEventListener('click',function(){
+  if(coachIdx<2){coachIdx++;paintCoach();}
+  else{$('coach').classList.remove('show');}
+});
+$('coachSkip').addEventListener('click',function(){$('coach').classList.remove('show');});
+
+init();
+window.JalKit={state:state,calcUsage:calcUsage,billFor:billFor,tankerCombo:tankerCombo,privateCost:privateCost,renderAll:renderAll,KEY:KEY};
+})();
+</script>
+</body>
+</html>
