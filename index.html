@@ -435,3 +435,54 @@ footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut
       <details class="card guide"><summary><span class="n">03</span><h3>Rainwater harvesting, for a flat</h3></summary><p>You do not need a villa. A rooftop downpipe into a first-flush diverter and a recharge pit, or a 200-litre drum with a mesh filter for balcony use, counts. BWSSB made rainwater harvesting mandatory for larger plots — and a recharged borewell is the cheapest water a home will ever get.</p></details>
       <details class="card guide"><summary><span class="n">04</span><h3>Recharge your borewell</h3></summary><p>A borewell that runs dry in October usually has a silted recharge path, not an empty aquifer. A ring of gravel and sand around the casing, fed by clean rooftop rain, can bring one back in a single monsoon. Never dump grey water into a recharge pit — it goes straight to the water table.</p></details>
       <details class="card guide"><summary><span class="n">05</span><h3>Save water in the kitchen</h3></summary><p>Wash vegetables in a basin, not under a running tap, and reuse that water for plants. A running tap pours about 9 litres a minute — ten minutes of dishwashing under it is 90 litres, more than four bucket baths. Keep a mug by the sink for rinsing instead.</p></details>
+      <details class="card guide"><summary><span class="n">06</span><h3>Cauvery Stage V — get connected</h3></summary><p>Stage V brought Cauvery water to 110 villages around Bengaluru, but a connection still has to be applied for and built — about 1.15 lakh of an estimated 1.8 lakh buildings were connected by May 2026. Apply at your BWSSB sub-division office with the property documents; the one-time pro-rata charge is about ₹400 per sq m of built-up area for homes.</p></details>
+    </div>
+  </section>
+
+  <section class="card settings" id="settings">
+    <div class="eyebrow">Your data stays on this device</div>
+    <h3 style="font-size:21px;margin-top:6px">Keep it, copy it, or clear it.</h3>
+    <p class="small muted">Everything in JalKit — your usage, filters, tank dates and diary — is saved only in this browser. Nothing is sent anywhere.</p>
+    <div class="row">
+      <button class="btn bronze sm" id="copySummary">Copy my water summary</button>
+      <button class="btn ghost sm" id="removeSamples">Remove sample entries</button>
+      <button class="btn ghost sm" id="eraseAll">Erase everything</button>
+    </div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <p><b style="color:var(--ink)">JalKit</b> — a water ledger for an Indian home. Tariff figures are BWSSB's published domestic rates from 1 April 2025 (3% annual rise applies); tanker prices are Sanchari Cauvery's published rates and typical 2026 private rates in Bengaluru. Your bill, your tanker quote and your water test are the final word. BWSSB helpline: <a href="tel:1916" style="color:var(--terra);font-weight:700">1916</a>.</p>
+    <p style="margin-top:8px">Built as a single self-contained page. No account, no server, no tracking.</p>
+  </div>
+</footer>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="box">
+    <div class="eyebrow">Quick tour · <span id="coachStep">1 of 3</span></div>
+    <h3 style="font-size:24px;margin-top:8px" id="coachTitle">Count your water first</h3>
+    <p style="color:var(--ink2);margin-top:8px" id="coachBody">Set the sliders to match your home and JalKit works out litres a day, litres a person, and what the BWSSB bill should be.</p>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+    <div class="row">
+      <button class="btn ghost sm" id="coachSkip">Skip tour</button>
+      <button class="btn bronze sm" id="coachNext" style="margin-left:auto">Next</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='jalkit-v1';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function $(id){return document.getElementById(id);}
+function qsa(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));}
+function dstr(d){var m=('0'+(d.getMonth()+1)).slice(-2),da=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+m+'-'+da;}
+function dparse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function addMonths(s,n){var d=dparse(s);var day=d.getDate();d.setMonth(d.getMonth()+n);if(d.getDate()<day){d.setDate(0);}return d;}
+function daysBetween(a,b){return Math.round((dparse(b)-dparse(a))/86400000);}
+function todayStr(){return dstr(new Date());}
+function fmtDate(s){var d=dparse(s);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
