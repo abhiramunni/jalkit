@@ -242,3 +242,51 @@ footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut
       <div class="eyebrow">Your month, in one tank</div>
       <div class="vessel" aria-label="Monthly water use gauge">
         <div class="fill" id="tankFill" style="height:48.5%"></div>
+        <span class="mark" style="top:12%">200 L</span>
+        <span class="mark" style="top:48%">135 L</span>
+        <span class="mark" style="top:84%">50 L</span>
+      </div>
+      <div class="big"><span id="tankPp">97</span> <span style="font-size:16px">L / person / day</span></div>
+      <p class="small muted" id="tankNote">The Indian urban norm is 135 litres per person a day. You are under it.</p>
+    </div>
+    <div class="stats">
+      <div class="card stat"><div class="n" id="sDay">193 L</div><div class="l">Used per day</div><div class="small muted" id="sDaySub">whole home</div></div>
+      <div class="card stat"><div class="n" id="sMonth">5.8 KL</div><div class="l">Used per month</div><div class="small muted">1 KL = 1,000 litres</div></div>
+      <div class="card stat"><div class="n" id="sBill">₹82</div><div class="l">BWSSB bill, est.</div><div class="small muted" id="sBillSub">water + sanitary</div></div>
+      <div class="card stat"><div class="n" id="sTanker">₹740</div><div class="l">6,000 L by tanker</div><div class="small muted">Sanchari Cauvery</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="sec" id="use">
+    <div class="eyebrow">01 · How much do you use?</div>
+    <h2>Your home's water, counted.</h2>
+    <p class="lede">Move the sliders to match your home. The maths uses real Indian usage figures — a bucket bath is about 20 litres, a 10-minute shower about 60, one flush about 8.</p>
+    <div class="card calc">
+      <div class="slider-row">
+        <div><label for="inPeople">People at home</label><div class="hint">Everyone who bathes, flushes and cooks here.</div></div>
+        <div><div class="val"><span id="vPeople">2</span> <small>people</small></div><input type="range" id="inPeople" min="1" max="10" step="1" value="2"></div>
+      </div>
+      <div class="slider-row">
+        <div><label>Bath, per person per day</label><div class="hint">Bucket 20 L · shower 60 L · long shower 100 L.</div></div>
+        <div class="seg" id="bathSeg">
+          <button data-bath="bucket" class="on">Bucket · 20 L</button>
+          <button data-bath="shower">Shower · 60 L</button>
+          <button data-bath="long">Long shower · 100 L</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <div><label for="inFlush">Flushes, per person per day</label><div class="hint">One flush is about 8 litres.</div></div>
+        <div><div class="val"><span id="vFlush">4</span> <small>flushes</small></div><input type="range" id="inFlush" min="1" max="10" step="1" value="4"></div>
+      </div>
+      <div class="slider-row">
+        <div><label for="inLoads">Washing-machine loads, per week</label><div class="hint">One full load is about 50 litres.</div></div>
+        <div><div class="val"><span id="vLoads">4</span> <small>loads / week</small></div><input type="range" id="inLoads" min="0" max="14" step="1" value="4"></div>
+      </div>
+      <div class="slider-row">
+        <div><label for="inUtensils">Washing utensils, per day</label><div class="hint">Running tap while washing dishes is the quiet leak in most homes.</div></div>
+        <div><div class="val"><span id="vUtensils">20</span> <small>litres / day</small></div><input type="range" id="inUtensils" min="0" max="80" step="5" value="20"></div>
+      </div>
+      <div class="slider-row">
+        <div><label for="inClean">Mopping &amp; cleaning, per day</label><div class="hint">Floors, balcony, bathroom rinse.</div></div>
