@@ -290,3 +290,41 @@ footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut
       </div>
       <div class="slider-row">
         <div><label for="inClean">Mopping &amp; cleaning, per day</label><div class="hint">Floors, balcony, bathroom rinse.</div></div>
+        <div><div class="val"><span id="vClean">15</span> <small>litres / day</small></div><input type="range" id="inClean" min="0" max="60" step="5" value="15"></div>
+      </div>
+      <div class="slider-row">
+        <div><label for="inPlants">Plants &amp; garden, per day</label><div class="hint">Balcony pots and the tulsi.</div></div>
+        <div><div class="val"><span id="vPlants">10</span> <small>litres / day</small></div><input type="range" id="inPlants" min="0" max="60" step="5" value="10"></div>
+      </div>
+      <div class="slider-row">
+        <div><label for="inCar">Car or bike wash, per week</label><div class="hint">One bucket wash is about 40 litres; a hose wash can be 150.</div></div>
+        <div><div class="val"><span id="vCar">1</span> <small>wash / week</small></div><input type="range" id="inCar" min="0" max="7" step="1" value="1"></div>
+      </div>
+      <div class="calc-out">
+        <div class="out"><div class="n" id="oDay">193 L</div><div class="l">per day, whole home</div></div>
+        <div class="out"><div class="n" id="oPp">97 L</div><div class="l">per person, per day</div></div>
+        <div class="out"><div class="n" id="oMonth">5.8 KL</div><div class="l">per month (30 days)</div></div>
+        <div class="out"><div class="n" id="oYear">71 KL</div><div class="l">per year</div></div>
+      </div>
+      <div class="verdict" id="verdictBox"><b>Thrifty home.</b> <span id="verdictTxt">At 97 litres a person a day you sit well under the 135-litre urban norm — about 38 litres a person a day lighter than average. That is roughly 2,280 litres a month your home does not use.</span></div>
+      <p class="small muted" style="margin-top:10px">Drinking + cooking is counted at a fixed 5 litres per person a day. Figures are typical Indian household values; your meter is the final word — see the guides below on how to read it.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="bill">
+    <div class="eyebrow">02 · What should the bill be?</div>
+    <h2>The BWSSB bill, in plain words.</h2>
+    <p class="lede">BWSSB's domestic tariff from 1 April 2025: ₹8.50 per KL up to 8 KL, ₹14 from 8–25 KL, ₹34 from 25–50 KL, ₹55 above 50 KL. Sanitary charge is 25% of the water charge (₹14 flat up to 8 KL). A 3% rise applies every 1 April.</p>
+    <div class="billgrid">
+      <div class="card bill">
+        <div class="slider-row" style="border-bottom:1px solid var(--line)">
+          <div><label for="inKl">Your monthly use</label><div class="hint">Filled in from the calculator above — change it to match your bill.</div></div>
+          <div><div class="val"><span id="vKl">5.8</span> <small>KL / month</small></div><input type="range" id="inKl" min="1" max="80" step="0.5" value="5.8"></div>
+        </div>
+        <div class="stair" id="stairBox" aria-hidden="true">
+          <div class="step" style="height:15%" data-slab="0"><span>₹8.50</span><small>0–8 KL</small></div>
+          <div class="step" style="height:25%" data-slab="1"><span>₹14</span><small>8–25</small></div>
+          <div class="step" style="height:60%" data-slab="2"><span>₹34</span><small>25–50</small></div>
+          <div class="step" style="height:100%" data-slab="3"><span>₹55</span><small>50+</small></div>
+        </div>
+        <div class="kv"><span>Water charge <span class="muted small" id="billSlabNote">5.8 KL in the 0–8 slab</span></span><b id="billWater">₹68</b></div>
