@@ -3,6 +3,7 @@
 Every drop in your home, accounted for. JalKit is a single self-contained web page that counts how much water your home really uses, estimates what the BWSSB bill should be, compares tanker prices, checks whether your tap water is safe to drink, and tracks RO filters, tank cleaning and a 7-day water diary.
 
 Live: https://abhiramunni.github.io/jalkit/
+Verified live 1 Dec 2026.
 
 ## What it does
 
