@@ -328,3 +328,41 @@ footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut
           <div class="step" style="height:100%" data-slab="3"><span>₹55</span><small>50+</small></div>
         </div>
         <div class="kv"><span>Water charge <span class="muted small" id="billSlabNote">5.8 KL in the 0–8 slab</span></span><b id="billWater">₹68</b></div>
+        <div class="kv"><span>Sanitary charge <span class="muted small">25% of water · ₹14 flat up to 8 KL</span></span><b id="billSan">₹14</b></div>
+        <div class="kv total"><span>Estimated monthly bill</span><b id="billTotal">₹82</b></div>
+        <p class="small muted" style="margin-top:10px" id="billNote">Your bill adds meter rent and cess on top of this — BWSSB's own reckoner puts 8 KL at about ₹119 all-in, 15 KL at about ₹267 and 25 KL at about ₹451. If your bill is far above this estimate, check for a leak or a wrong meter reading first.</p>
+      </div>
+      <div class="card bill">
+        <div class="eyebrow">What pushes a bill up?</div>
+        <h3 style="font-size:21px;margin:6px 0 10px">The 25 KL cliff.</h3>
+        <p class="small" style="color:var(--ink2)">The tariff is telescopic — every litre is charged at its own slab's rate — but the rates jump hard after 25 KL. A home using 24 KL pays about ₹365 a month; at 26 KL it is about ₹425; at 50 KL it is about ₹1,445. The jump from 25 to 50 KL nearly quadruples the bill.</p>
+        <div class="kv" style="margin-top:12px"><span>8 KL</span><b>₹82</b></div>
+        <div class="kv"><span>15 KL</span><b>₹208</b></div>
+        <div class="kv"><span>25 KL</span><b>₹383</b></div>
+        <div class="kv"><span>50 KL</span><b>₹1,445</b></div>
+        <p class="small muted" style="margin-top:10px">Estimates from the slabs above (water + 25% sanitary). A flat in a building on one bulk connection is billed differently — ₹25/28/32 per KL on the building total, minimum ₹25 per flat.</p>
+        <button class="btn bronze sm" id="copyBill" style="margin-top:12px">Copy bill summary</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tanker">
+    <div class="eyebrow">03 · When the tap runs dry</div>
+    <h2>Tankers, without the haggling.</h2>
+    <p class="lede">BWSSB's own Sanchari Cauvery tankers run on fixed prices — 6,000 litres for ₹740 within 2 km. Private tankers in Bengaluru typically charge ₹800–₹900 for the same 6,000 litres, and ₹1,000–₹1,500 or more in peak summer.</p>
+    <div class="card calc">
+      <div class="slider-row">
+        <div><label for="inNeed">How much water do you need?</label><div class="hint">One tanker load, or a top-up for the overhead tank.</div></div>
+        <div><div class="val"><span id="vNeed">6,000</span> <small>litres</small></div><input type="range" id="inNeed" min="1000" max="24000" step="1000" value="6000"></div>
+      </div>
+      <div class="tankercards" id="tankerCards"></div>
+      <div class="combo card" id="comboBox"></div>
+      <p class="small muted" style="margin-top:12px">Sanchari Cauvery prices are for delivery within 2 km of the filling point — ₹50 extra per km for smaller tankers, ₹70 per km for the 12,000-litre one. Private prices are typical Bengaluru rates reported in 2026; always confirm before the tanker leaves. Book Sanchari Cauvery through the BWSSB app, or call the BWSSB helpline <a href="tel:1916" style="color:var(--terra);font-weight:700">1916</a>.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="safe">
+    <div class="eyebrow">04 · Is your tap water safe?</div>
+    <h2>Smell it. Look at it. Then decide.</h2>
+    <p class="lede">Tap a sign you have noticed. This is a first check, not a lab test — if anything here says stop, stop drinking it until it is tested.</p>
+    <div class="card" style="padding:22px">
