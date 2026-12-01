@@ -605,3 +605,49 @@ function renderTanker(){
   var cards=TANKERS.map(function(t){
     var per=(t.p/(t.l/1000)).toFixed(0);
     var isBest=best.parts.some(function(p){return p.l===t.l;});
+    return '<div class="card tcard'+(isBest?' best':'')+'">'+(isBest?'<span class="besttag">In your order</span>':'')+
+      '<div class="sz">'+(t.l/1000).toLocaleString('en-IN')+',000 L</div><div class="pr">'+inr(t.p)+'</div>'+
+      '<div class="per">'+inr(per)+' per 1,000 L · Sanchari Cauvery</div>'+
+      '<div class="per" style="margin-top:4px">Private tanker: about '+inr(Math.round(t.l/6000*850))+'</div></div>';
+  }).join('');
+  $('tankerCards').innerHTML=cards;
+  var parts={};best.parts.forEach(function(p){parts[p.l]=(parts[p.l]||0)+1;});
+  var desc=Object.keys(parts).sort(function(a,b){return b-a;}).map(function(l){return parts[l]+' × '+(+l/1000).toLocaleString('en-IN')+',000 L';}).join(' + ');
+  $('comboBox').innerHTML='<div><div class="eyebrow">Cheapest way to get '+need.toLocaleString('en-IN')+' litres</div>'+
+    '<div style="font-size:19px;font-weight:800;margin-top:4px">'+esc(desc)+' — '+inr(best.cost)+' by Sanchari Cauvery</div></div>'+
+    '<div style="margin-left:auto;text-align:right"><div class="eyebrow">Private tanker, same water</div>'+
+    '<div style="font-size:19px;font-weight:800;margin-top:4px">'+inr(priv)+'</div></div>'+
+    '<div><span class="pill good">You save '+inr(priv-best.cost)+' with BWSSB</span></div>';
+  $('sTanker').textContent=inr(740);
+}
+
+/* ---------- render: triage ---------- */
+var SYM={
+  smell:{label:'Sewage or chemical smell',risk:'stop',why:'A sudden smell means something changed upstream — often a contaminated tank or a broken sewer line nearby.'},
+  colour:{label:'Brown, yellow or cloudy water',risk:'stop',why:'Colour usually means rust, silt or disturbed sediment. It can also follow a burst pipe or tank cleaning.'},
+  taste:{label:'Salty, bitter or metallic taste',risk:'stop',why:'A new taste can mean high dissolved salts, a failing RO membrane, or contamination. Do not ignore it.'},
+  bits:{label:'Sand, rust flakes or particles',risk:'stop',why:'Particles point to a dirty tank, a corroded pipe or a filter that has given up.'},
+  skin:{label:'Itchy skin after bathing',risk:'warn',why:'Itchiness can come from hard water, chlorine or a dirty tank — worth checking, rarely an emergency on its own.'}
+};
+function renderTriage(){
+  var sel=state.symptoms;
+  qsa('#symChips .chip').forEach(function(c){
+    var s=c.getAttribute('data-sym');
+    c.classList.toggle('on',sel.indexOf(s)>-1);
+  });
+  var pill=$('triagePill'),txt=$('triageTxt'),steps=$('triageSteps');
+  if(sel.length===0||(sel.length===1&&sel[0]==='none')){
+    pill.className='pill good';pill.textContent='Looks fine — for now';
+    txt.textContent='No warning signs selected. Tap water that is clear, odourless and tasteless is usually fine to drink after your RO or filter — but keep the overhead tank clean and the filters fresh, because that is where most home contamination starts.';
+    steps.innerHTML='';
+    return;
+  }
+  var stop=sel.some(function(s){return SYM[s]&&SYM[s].risk==='stop';});
+  if(stop){
+    pill.className='pill bad';pill.textContent='Do not drink it — check first';
+    var reasons=sel.filter(function(s){return SYM[s];}).map(function(s){return SYM[s].why;});
+    txt.textContent=reasons.join(' ');
+  }else{
+    pill.className='pill warn';pill.textContent='Worth checking soon';
+    txt.textContent=SYM.skin.why;
+  }
