@@ -411,3 +411,27 @@ footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut
     <h2>Watch the week, not the day.</h2>
     <p class="lede">Log the litres your home used each day — from the meter, or from the calculator above. Stay at or under your target and the streak grows.</p>
     <div class="card diary">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div><span class="pill" id="diaryTarget">Target: 200 L / day</span> <span class="pill good" id="diaryStreak">3-day streak under target</span></div>
+        <button class="btn ghost sm" id="diaryToday">Log today's use from calculator</button>
+      </div>
+      <div class="week" id="weekGrid"></div>
+      <canvas id="diaryChart" width="900" height="180" style="width:100%;height:180px;margin-top:16px"></canvas>
+      <p class="small muted" id="diaryAvg" style="margin-top:8px">7-day average: 196 L a day.</p>
+    </div>
+  </section>
+
+  <div class="band">
+    <img src="jalkit-flatlay.webp" alt="Water meter, RO filter cartridges, a glass of water and a notebook on a wooden table" onerror="this.style.display='none'">
+    <div class="cap"><div class="eyebrow" style="color:#f2c96b">The quiet infrastructure</div><h3>A meter, two filters, one glass. That is the whole system.</h3></div>
+  </div>
+
+  <section class="sec" id="guides">
+    <div class="eyebrow">07 · Know how</div>
+    <h2>Six things worth knowing about water.</h2>
+    <div class="guidegrid">
+      <details class="card guide"><summary><span class="n">01</span><h3>Read your meter in two minutes</h3></summary><p>Note the black digits (kilolitres) tonight and again tomorrow night, with nobody using water overnight. Any movement while every tap is shut means a leak. BWSSB bills in kilolitres — 1 KL is 1,000 litres, about 50 buckets.</p></details>
+      <details class="card guide"><summary><span class="n">02</span><h3>Find a hidden leak overnight</h3></summary><p>Turn off every tap, note the meter, go to bed, read it again in the morning. A toilet cistern leaking silently into the bowl can waste 200 litres a day — put a few drops of food colour in the cistern; if the bowl water colours without flushing, the valve is gone.</p></details>
+      <details class="card guide"><summary><span class="n">03</span><h3>Rainwater harvesting, for a flat</h3></summary><p>You do not need a villa. A rooftop downpipe into a first-flush diverter and a recharge pit, or a 200-litre drum with a mesh filter for balcony use, counts. BWSSB made rainwater harvesting mandatory for larger plots — and a recharged borewell is the cheapest water a home will ever get.</p></details>
+      <details class="card guide"><summary><span class="n">04</span><h3>Recharge your borewell</h3></summary><p>A borewell that runs dry in October usually has a silted recharge path, not an empty aquifer. A ring of gravel and sand around the casing, fed by clean rooftop rain, can bring one back in a single monsoon. Never dump grey water into a recharge pit — it goes straight to the water table.</p></details>
+      <details class="card guide"><summary><span class="n">05</span><h3>Save water in the kitchen</h3></summary><p>Wash vegetables in a basin, not under a running tap, and reuse that water for plants. A running tap pours about 9 litres a minute — ten minutes of dishwashing under it is 90 litres, more than four bucket baths. Keep a mug by the sink for rinsing instead.</p></details>
