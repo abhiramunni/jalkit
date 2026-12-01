@@ -758,3 +758,77 @@ function drawChart(days){
   var ty=H-20-(TARGET/max)*(H-40);
   ctx.beginPath();ctx.moveTo(0,ty);ctx.lineTo(W,ty);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#8a7460';ctx.font='12px Inter,sans-serif';ctx.fillText('Target '+TARGET+' L',8,ty-6);
+  days.forEach(function(d,i){
+    var v=state.diary[d];if(typeof v!=='number'){return;}
+    var h=Math.min(v,max)/max*(H-40),x=i*bw+bw*0.2,y=H-20-h;
+    ctx.fillStyle=v<=TARGET?'#b07d3c':'#c05f2e';
+    ctx.fillRect(x,y,bw*0.6,h);
+    ctx.fillStyle='#2b1d12';ctx.font='bold 12px Inter,sans-serif';
+    ctx.fillText(v+' L',x+2,y-4);
+  });
+}
+
+/* ---------- render all / events ---------- */
+function renderAll(){renderUsage();renderTanker();renderTriage();renderFilters();renderTds();renderTanks();renderDiary();}
+function bindRange(id,key,vid){
+  var el=$(id);
+  el.addEventListener('input',function(){
+    state.usage[key]=+el.value;$(vid).textContent=el.value;save();renderUsage();
+  });
+}
+function summaryText(){
+  var r=calcUsage(),b=billFor(r.kl),st=diaryStats();
+  return 'My water — JalKit\n'+
+    'Home use: '+r.day+' L/day ('+r.pp+' L per person) · '+kl1(r.kl)+' KL/month\n'+
+    'BWSSB bill estimate: '+inr(b.total)+'/month (water '+inr(b.water)+' + sanitary '+inr(b.san)+')\n'+
+    'Tanker: 6,000 L by Sanchari Cauvery '+inr(740)+' (private about '+inr(850)+')\n'+
+    'Diary: 7-day average '+(st.avg===null?'—':st.avg+' L/day')+', '+st.streak+'-day streak under '+TARGET+' L\n'+
+    'BWSSB helpline: 1916';
+}
+function init(){
+  load();
+  $('hdrDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  bindRange('inPeople','people','vPeople');
+  bindRange('inFlush','flushes','vFlush');
+  bindRange('inLoads','loads','vLoads');
+  bindRange('inUtensils','utensils','vUtensils');
+  bindRange('inClean','cleaning','vClean');
+  bindRange('inPlants','plants','vPlants');
+  bindRange('inCar','car','vCar');
+  qsa('#bathSeg button').forEach(function(btn){
+    btn.addEventListener('click',function(){state.usage.bath=btn.getAttribute('data-bath');save();renderUsage();});
+  });
+  $('inKl').addEventListener('input',function(){
+    state.klOverride=+($('inKl').value);save();renderBill();
+  });
+  $('inKl').addEventListener('change',function(){});
+  $('inNeed').addEventListener('input',function(){
+    state.tankerNeed=+($('inNeed').value);save();renderTanker();
+  });
+  qsa('#symChips .chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      var s=c.getAttribute('data-sym');
+      if(s==='none'){state.symptoms=['none'];}
+      else{
+        state.symptoms=state.symptoms.filter(function(x){return x!=='none';});
+        var i=state.symptoms.indexOf(s);
+        if(i>-1){state.symptoms.splice(i,1);}else{state.symptoms.push(s);}
+      }
+      save();renderTriage();
+    });
+  });
+  $('tdsAdd').addEventListener('click',function(){
+    var v=parseInt($('tdsIn').value,10);
+    if(isNaN(v)||v<0){toast('Enter a TDS number first');return;}
+    state.tds.push({d:todayStr(),ppm:v});$('tdsIn').value='';
+    save();renderTds();toast('TDS logged: '+v+' ppm');
+  });
+  $('diaryToday').addEventListener('click',function(){
+    state.diary[todayStr()]=calcUsage().day;save();renderDiary();toast("Today's use logged from the calculator");
+  });
+  $('copyBill').addEventListener('click',function(){
+    var kl=state.klOverride!==null?state.klOverride:calcUsage().kl;
+    var b=billFor(kl);
+    copyText('BWSSB bill estimate — '+kl1(kl)+' KL/month\nWater '+inr(b.water)+' + sanitary '+inr(b.san)+' = '+inr(b.total)+'/month (estimate; meter rent and cess extra)','Bill summary copied');
+  });
+  $('copySummary').addEventListener('click',function(){copyText(summaryText(),'Water summary copied');});
